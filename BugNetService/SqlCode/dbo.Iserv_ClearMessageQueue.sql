@@ -5,7 +5,7 @@ GO
 -- ===================================================================
 -- Author:		S-Setkov
 -- CREATE date: 25.12.2020
--- ALTER  date: 14.11.2024
+-- ALTER  date: 12.11.2025
 -- Description:	Iserv clear message queue
 -- ===================================================================
 CREATE OR ALTER PROCEDURE dbo.Iserv_ClearMessageQueue
@@ -23,8 +23,13 @@ BEGIN
 	WHILE EXISTS(
 			SELECT	TOP 1 q.Id
 			FROM	dbo.Iserv_MessageQueue q
+				OUTER APPLY (
+					SELECT	CHARINDEX('<img', Message) AS start_pos,
+							CHARINDEX('/>', Message, CHARINDEX('<img', Message)) + 1 AS end_pos
+							) AS i
 			WHERE	q.DateSync IS NOT NULL
 				AND CHARINDEX('<img', Message) > 0
+				AND i.end_pos > i.start_pos
 			)
 	BEGIN
 		UPDATE	q
@@ -35,7 +40,8 @@ BEGIN
 							CHARINDEX('/>', Message, CHARINDEX('<img', Message)) + 1 AS end_pos
 							) AS i
 		WHERE	q.DateSync IS NOT NULL
-			AND	i.start_pos > 0
+			AND	CHARINDEX('<img', Message) > 0
+			AND i.end_pos > i.start_pos
 	END
 
 END
