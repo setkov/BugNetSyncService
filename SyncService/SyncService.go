@@ -100,7 +100,20 @@ func LogError(s *SyncService, err error) {
 func (s *SyncService) SyncMessage(message *BugNetService.Message) error {
 	if message.Operation.String == "change status" {
 		// send an email about changing the task status
-
+		// TODO: уточнить получателей, тему и текст уведомления
+		email := &Email{
+			To:      []string{},
+			Subject: fmt.Sprintf("[BugNet #%v] %v: %v %v", message.IssueId, message.ProjectName.String, message.Operation.String, message.User.String),
+			Body: fmt.Sprintf(
+				"<p><i>%v %v %v:</i></p>%v<p><a href=\"%v\">Задача в BugNet</a> | <a href=\"%v\">Work item в TFS</a></p>",
+				message.Date.Format("2006-01-02 15:04"), message.User.String, message.Operation.String,
+				message.Message.String, message.IssueUrl.String, message.TfsUrl.String),
+		}
+		if s.idleMode {
+			log.Printf("IdleMode ON. Fake sent email to %v subject: %v body: %v", email.To, email.Subject, email.Body)
+		} else if err := s.EmailService.Queue(email); err != nil {
+			LogError(s, err)
+		}
 	} else {
 		// sync comment and attachment
 		comment := fmt.Sprintf("<p><i>%v %v %v:</i></p>%v", message.Date.Format("2006-01-02 15:04"), message.User.String, message.Operation.String, message.Message.String)

@@ -2,7 +2,6 @@ package SyncService
 
 import (
 	"BugNetSyncService/Common"
-	"context"
 	"crypto/tls"
 	"log"
 	"strconv"
@@ -19,14 +18,9 @@ type Email struct {
 	Body    string
 }
 
-type EmailItem struct {
-	Ctx   context.Context
-	Email Email
-}
-
 type EmailService struct {
 	from    string
-	queue   chan *EmailItem
+	queue   chan *Email
 	dialer  *gomail.Dialer
 	wg      sync.WaitGroup
 	enabled bool
@@ -49,7 +43,7 @@ func NewEmailService(smtpHost string, smtpPort string, smtpUser string, smtpPass
 		return service, Common.NewError("EmailService smtp host or from email is empty")
 	}
 
-	service.queue = make(chan *EmailItem, 50)
+	service.queue = make(chan *Email, 50)
 	service.dialer = gomail.NewDialer(smtpHost, port, smtpUser, smtpPass)
 	service.dialer.TLSConfig = &tls.Config{InsecureSkipVerify: true} // отключить проверку сертификата (нужно для внутреннего сервера mail.md.it-serv.ru")
 	service.enabled = true
@@ -63,7 +57,7 @@ func NewEmailService(smtpHost string, smtpPort string, smtpUser string, smtpPass
 
 // Queue email to send
 // Safe after Close: returns error instead of panic
-func (s *EmailService) Queue(emailItem *EmailItem) error {
+func (s *EmailService) Queue(email *Email) error {
 	if s == nil || !s.enabled {
 		log.Print("EmailService disabled, skip email")
 		return nil
@@ -76,7 +70,7 @@ func (s *EmailService) Queue(emailItem *EmailItem) error {
 		return Common.NewError("EmailService queue is closed")
 	}
 	select {
-	case s.queue <- emailItem:
+	case s.queue <- email:
 		log.Print("EmailService add email to queue successfully")
 		return nil
 	default:
@@ -111,15 +105,13 @@ func (s *EmailService) worker() {
 	defer s.wg.Done()
 
 	log.Print("EmailService starting worker")
-	for emailItem := range s.queue {
-		s.send(emailItem)
+	for email := range s.queue {
+		s.send(email)
 	}
 	log.Print("EmailService ending, chan closed")
 }
 
-func (s *EmailService) send(emailItem *EmailItem) {
-	email := emailItem.Email
-
+func (s *EmailService) send(email *Email) {
 	log.Print("EmailService send email: ", email)
 
 	m := gomail.NewMessage()
