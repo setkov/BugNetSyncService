@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 )
 
 func main() {
@@ -22,7 +21,7 @@ func main() {
 	}
 
 	//messengerServise := Common.NewMSTeamsService(config.MSTeamsWebhookUrl, "BugNetSyncService")
-	messengerServise := Common.NewTelegramService(config.TelegramToken, config.TelegramChatId, "BugNetSyncService")
+	messengerService := Common.NewTelegramService(config.TelegramToken, config.TelegramChatId, "BugNetSyncService")
 
 	var message = "Service started"
 	if config.IdleMode {
@@ -31,7 +30,7 @@ func main() {
 	message += " - ver: " + config.ApplicationVersion
 	log.Print(message)
 	if !config.IdleMode {
-		if err := messengerServise.SendMessage(message); err != nil {
+		if err := messengerService.SendMessage(message); err != nil {
 			log.Print(err)
 		}
 	}
@@ -50,7 +49,13 @@ func main() {
 	tfsProvider := TfsService.NewTfsProvider(config.TfsBaseUri, config.TfsAuthorizationToken)
 	tfsService := TfsService.NewTfsService(tfsProvider)
 
-	syncService := SyncService.NewSyncService(bugNetService, tfsService, messengerServise, config.IdleMode)
+	emailService, err := SyncService.NewEmailService(config.SmtpHost, config.SmtpPort, config.SmtpUser, config.SmtpPass, config.FromEmail)
+	if err != nil {
+		log.Print(err)
+		log.Print("Email notifications disabled.")
+	}
+
+	syncService := SyncService.NewSyncService(bugNetService, tfsService, messengerService, emailService, config.IdleMode)
 	syncService.Start()
 
 	/*	// test sync message
@@ -107,15 +112,14 @@ func main() {
 
 	webUI.Stop()
 	syncService.Stop()
-	// wait services stoped
-	time.Sleep(1 * time.Second)
+	emailService.Close()
 
 	message = "Service stoped"
 	if config.IdleMode {
 		message += " in idle mode"
 	}
 	if !config.IdleMode {
-		if err := messengerServise.SendMessage(message); err != nil {
+		if err := messengerService.SendMessage(message); err != nil {
 			log.Print(err)
 		}
 	}

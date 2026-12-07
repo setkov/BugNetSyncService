@@ -19,6 +19,11 @@ type Config struct {
 	TelegramToken         string
 	TelegramChatId        string
 	IdleMode              bool
+	SmtpHost              string
+	SmtpPort              string
+	SmtpUser              string
+	SmtpPass              string
+	FromEmail             string
 }
 
 // New config
@@ -76,5 +81,20 @@ func (c *Config) loadEnvironment() {
 	}
 	if idleMode, exists := os.LookupEnv("IDLE_MODE"); exists {
 		c.IdleMode, _ = strconv.ParseBool(idleMode)
+	}
+	if smtpHost, exists := os.LookupEnv("SMTP_HOST"); exists {
+		c.SmtpHost = smtpHost
+	}
+	if smtpPort, exists := os.LookupEnv("SMTP_PORT"); exists {
+		c.SmtpPort = smtpPort
+	}
+	if smtpUser, exists := os.LookupEnv("SMTP_USER"); exists {
+		c.SmtpUser = smtpUser
+	}
+	if smtpPass, exists := os.LookupEnv("SMTP_PASS"); exists {
+		c.SmtpPass = smtpPass
+	}
+	if fromEmail, exists := os.LookupEnv("FROM_EMAIL"); exists {
+		c.FromEmail = fromEmail
 	}
 }
