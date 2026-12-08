@@ -112,7 +112,7 @@ func (s *SyncService) SyncMessage(message *BugNetService.Message) error {
 				Subject: fmt.Sprintf("BugNet #%v: статус задачи изменен", message.IssueId),
 				Body: fmt.Sprintf(
 					"<p>BugNet #%v: %v</p><p>Для получения более подробной информации перейдите по ссылке: <a href='%v'>%v</a></p>",
-					message.IssueId, message.Message, message.IssueUrl, message.IssueUrl),
+					message.IssueId, message.Message.String, message.IssueUrl.String, message.IssueUrl.String),
 			}
 			if s.idleMode {
 				log.Printf("IdleMode ON. Fake sent email to %v subject: %v body: %v", email.To, email.Subject, email.Body)
