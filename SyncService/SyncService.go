@@ -100,19 +100,25 @@ func LogError(s *SyncService, err error) {
 func (s *SyncService) SyncMessage(message *BugNetService.Message) error {
 	if message.Operation.String == "change status" {
 		// send an email about changing the task status
-		// TODO: уточнить получателей, тему и текст уведомления
-		email := &Email{
-			To:      []string{},
-			Subject: fmt.Sprintf("[BugNet #%v] %v: %v %v", message.IssueId, message.ProjectName.String, message.Operation.String, message.User.String),
-			Body: fmt.Sprintf(
-				"<p><i>%v %v %v:</i></p>%v<p><a href=\"%v\">Задача в BugNet</a> | <a href=\"%v\">Work item в TFS</a></p>",
-				message.Date.Format("2006-01-02 15:04"), message.User.String, message.Operation.String,
-				message.Message.String, message.IssueUrl.String, message.TfsUrl.String),
-		}
-		if s.idleMode {
-			log.Printf("IdleMode ON. Fake sent email to %v subject: %v body: %v", email.To, email.Subject, email.Body)
-		} else if err := s.EmailService.Queue(email); err != nil {
+		to, err := s.DataService.GetIssueNotificationEmails(message.IssueId)
+		if err != nil {
 			LogError(s, err)
+		}
+		if len(to) == 0 {
+			log.Printf("No notification emails for issue %v, skip email", message.IssueId)
+		} else {
+			email := &Email{
+				To:      to,
+				Subject: fmt.Sprintf("BugNet #%v: статус задачи изменен", message.IssueId),
+				Body: fmt.Sprintf(
+					"<p>BugNet #%v: %v</p><p>Для получения более подробной информации перейдите по ссылке: <a href='%v'>%v</a></p>",
+					message.IssueId, message.Message, message.IssueUrl, message.IssueUrl),
+			}
+			if s.idleMode {
+				log.Printf("IdleMode ON. Fake sent email to %v subject: %v body: %v", email.To, email.Subject, email.Body)
+			} else if err := s.EmailService.Queue(email); err != nil {
+				LogError(s, err)
+			}
 		}
 	} else {
 		// sync comment and attachment

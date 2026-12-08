@@ -123,3 +123,29 @@ func (s *DataService) LoadAttachment(id int) ([]byte, error) {
 
 	return bytes, nil
 }
+
+// Get notification emails for issue
+func (s *DataService) GetIssueNotificationEmails(issueId int) ([]string, error) {
+	var emails []string
+
+	tsql := "select distinct m.Email from dbo.BugNet_IssueNotifications n inner join dbo.Memberships m on m.UserId = n.UserId where n.IssueId = @issueId"
+	rows, err := s.db.Query(tsql, sql.Named("issueId", issueId))
+	if err != nil {
+		return emails, Common.NewError("Get issue notification emails. " + err.Error())
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var email sql.NullString
+		if err := rows.Scan(&email); err != nil {
+			return emails, Common.NewError("Get issue notification emails row. " + err.Error())
+		}
+		if email.Valid && email.String != "" {
+			emails = append(emails, email.String)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return emails, Common.NewError("Iterate issue notification emails. " + err.Error())
+	}
+	return emails, nil
+}
