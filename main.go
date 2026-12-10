@@ -21,7 +21,8 @@ func main() {
 	}
 
 	//messengerServise := Common.NewMSTeamsService(config.MSTeamsWebhookUrl, "BugNetSyncService")
-	messengerService := Common.NewTelegramService(config.TelegramToken, config.TelegramChatId, "BugNetSyncService")
+	//messengerService := Common.NewTelegramService(config.TelegramToken, config.TelegramChatId, "BugNetSyncService")
+	messengerService := Common.NewFakeMessengerService()
 
 	var message = "Service started"
 	if config.IdleMode {
