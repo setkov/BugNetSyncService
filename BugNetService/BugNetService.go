@@ -128,7 +128,22 @@ func (s *DataService) LoadAttachment(id int) ([]byte, error) {
 func (s *DataService) GetIssueNotificationEmails(issueId int) ([]string, error) {
 	var emails []string
 
-	tsql := "select distinct m.Email from dbo.BugNet_IssueNotifications n inner join dbo.Memberships m on m.UserId = n.UserId where n.IssueId = @issueId"
+	tsql := `
+		select 
+			m.Email
+		from dbo.BugNet_Issues i
+			inner join dbo.BugNet_ProjectNotifications n
+				on n.ProjectId = i.ProjectId
+			inner join dbo.Memberships m
+				on m.UserId = n.UserId
+		where i.IssueId = @issueId
+		union
+		select m.Email 
+		from dbo.BugNet_IssueNotifications n 
+			inner join dbo.Memberships m 
+				on m.UserId = n.UserId 
+		where n.IssueId = @issueId;
+	`
 	rows, err := s.db.Query(tsql, sql.Named("issueId", issueId))
 	if err != nil {
 		return emails, Common.NewError("Get issue notification emails. " + err.Error())
