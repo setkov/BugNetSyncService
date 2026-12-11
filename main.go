@@ -13,9 +13,9 @@ import (
 	"syscall"
 )
 
-func main() {
-	var buildDate = "unknown"
+var buildDate = "unknown"
 
+func main() {
 	log.Print("Load configuration.")
 	config, err := Common.NewConfig()
 	if err != nil {

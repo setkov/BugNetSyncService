@@ -1,0 +1,7 @@
+.git
+.github
+.vscode
+.env
+config.json
+*.png
+*.md
