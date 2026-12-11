@@ -4,7 +4,7 @@ ARG BUILD_DATE=unknown
 WORKDIR /go/src/app
 COPY . .
 # Static build required so that we can safely copy the binary over.
-RUN CGO_ENABLED=0 go install -ldflags "-extldflags '-static' -X 'main.buildDate=${BUILD_DATE}'
+RUN CGO_ENABLED=0 go install -ldflags "-extldflags '-static' -X 'main.buildDate=${BUILD_DATE}'"
 
 FROM scratch
 COPY --from=builder /go/bin/BugNetSyncService /BugNetSyncService
