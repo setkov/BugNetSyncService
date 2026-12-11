@@ -1,5 +1,6 @@
 #!/bin/bash
 git pull
 docker-compose down
-docker-compose up -d --build
+docker build --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') -t bugnetsyncservice:latest .
+docker-compose up -d
 docker image prune -f  

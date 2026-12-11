@@ -14,6 +14,8 @@ import (
 )
 
 func main() {
+	var buildDate = "unknown"
+
 	log.Print("Load configuration.")
 	config, err := Common.NewConfig()
 	if err != nil {
@@ -28,7 +30,7 @@ func main() {
 	if config.IdleMode {
 		message += " in idle mode"
 	}
-	message += " - ver: " + config.ApplicationVersion
+	message += " - ver: " + config.ApplicationVersion + "; build date: " + buildDate
 	log.Print(message)
 	if !config.IdleMode {
 		if err := messengerService.SendMessage(message); err != nil {

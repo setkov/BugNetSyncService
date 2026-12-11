@@ -6,6 +6,7 @@ services:
     container_name: bugnetsyncservice
     restart: unless-stopped
     environment:
+      - APPLICATION_VERSION
       - BUG_NET_CONNECTION_STRING
       - BUG_NET_ATTACHMENT_SERVICE_URL
       - TFS_BASE_URI
